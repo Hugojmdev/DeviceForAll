@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -30,7 +31,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(validationApiError);
     }
 
-   @ExceptionHandler(DeviceConflictException.class)
+    @ExceptionHandler(DeviceConflictException.class)
     public ResponseEntity<ApiError> handleDeviceConflict(DeviceConflictException ex, HttpServletRequest request) {
         ApiError apiError = ApiError.build(
                 HttpStatus.CONFLICT,
@@ -38,5 +39,17 @@ public class GlobalExceptionHandler {
                 request.getRequestURI()
         );
         return ResponseEntity.status(HttpStatus.CONFLICT).body(apiError);
+   }
+
+   @ExceptionHandler(HandlerMethodValidationException.class)
+   public ResponseEntity<ApiError> handleMethodValidationException(HandlerMethodValidationException ex, HttpServletRequest request) {
+        String path = !request.getQueryString().isEmpty() || request.getQueryString() != null
+                ? request.getRequestURI() + "?" + request.getQueryString() : request.getRequestURI();
+        ApiError apiError = ApiError.build(
+                HttpStatus.BAD_REQUEST,
+                ex.getAllErrors().getFirst().getDefaultMessage(),
+                path
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(apiError);
    }
 }

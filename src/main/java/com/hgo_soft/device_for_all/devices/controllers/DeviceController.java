@@ -6,6 +6,8 @@ import com.hgo_soft.device_for_all.devices.dtos.*;
 import com.hgo_soft.device_for_all.devices.mappers.DeviceMapper;
 import com.hgo_soft.device_for_all.devices.services.DeviceService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -29,8 +31,13 @@ public class DeviceController extends AbstractRestController {
     @PreAuthorize("hasAuthority('DEVICE_READ')")
     @GetMapping
     public ResponseEntity<List<DeviceResponse>> getAll(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "15") int size
+            @Min(value = 0, message = "Page number must be at least 0")
+            @RequestParam(defaultValue = "0")
+            int page,
+            @Min(value = 1, message = "Page size must be at least 1")
+            @Max(value = 25, message = "Page size must be not greater than 25")
+            @RequestParam(defaultValue = "25")
+            int size
     ) {
         return okOrEmpty(mapper.toResponseList(service.findAll(page, size)));
     }
