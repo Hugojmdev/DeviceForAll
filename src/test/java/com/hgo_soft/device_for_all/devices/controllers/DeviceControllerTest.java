@@ -24,6 +24,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -33,8 +34,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -64,7 +64,7 @@ class DeviceControllerTest {
     @Test
     @WithMockUser(authorities = "DEVICE_READ")
     void getAll_returnsDevices() throws Exception {
-        when(service.findAll()).thenReturn(List.of(
+        when(service.findAll(anyInt(), anyInt())).thenReturn(List.of(
                 Device.builder().id(1L).build(),
                 Device.builder().id(2L).build()
         ));
@@ -75,13 +75,13 @@ class DeviceControllerTest {
                 .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[1].id").value(2));
 
-        verify(service).findAll();
+        verify(service).findAll(anyInt(), anyInt());
     }
 
     @Test
     @WithMockUser(authorities = "DEVICE_READ")
     void getAll_whenEmpty_returnsEmptyArray() throws Exception {
-        when(service.findAll()).thenReturn(List.of());
+        when(service.findAll(anyInt(), anyInt())).thenReturn(List.of());
 
         mockMvc.perform(get("/api/devices"))
                 .andExpect(status().isOk())

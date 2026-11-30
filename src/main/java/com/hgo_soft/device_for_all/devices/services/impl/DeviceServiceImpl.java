@@ -13,6 +13,8 @@ import com.hgo_soft.device_for_all.devices.mappers.DeviceMapper;
 import com.hgo_soft.device_for_all.devices.repositories.DeviceRepository;
 import com.hgo_soft.device_for_all.devices.repositories.DeviceTypeRepository;
 import com.hgo_soft.device_for_all.devices.services.DeviceService;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -80,13 +82,16 @@ public class DeviceServiceImpl implements DeviceService {
         if(deviceType == null){
             deviceType = createDeviceType(deviceTypeRequest);
         }
-
         return deviceType ;
     }
 
     @Override
-    public List<Device> findAll() {
-        return repository.findAll();
+    public List<Device> findAll(int page, int size) {
+        if(page < 0 || size < 1 || size > 100) {
+            throw new IllegalArgumentException("Invalid page or size range");
+        }
+        Pageable pageable = PageRequest.of(page, size);
+        return repository.findAll(pageable).stream().toList();
     }
 
     @Override

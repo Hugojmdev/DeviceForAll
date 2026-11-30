@@ -6,6 +6,8 @@ import com.hgo_soft.device_for_all.devices.dtos.*;
 import com.hgo_soft.device_for_all.devices.mappers.DeviceMapper;
 import com.hgo_soft.device_for_all.devices.services.DeviceService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -26,8 +28,11 @@ public class DeviceController extends AbstractRestController {
 
     @PreAuthorize("hasAuthority('DEVICE_READ')")
     @GetMapping
-    public ResponseEntity<List<DeviceResponse>> getAll() {
-        return okOrEmpty(mapper.toResponseList(service.findAll()));
+    public ResponseEntity<List<DeviceResponse>> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "15") int size
+    ) {
+        return okOrEmpty(mapper.toResponseList(service.findAll(page, size)));
     }
 
     @PreAuthorize("hasAuthority('DEVICE_READ')")

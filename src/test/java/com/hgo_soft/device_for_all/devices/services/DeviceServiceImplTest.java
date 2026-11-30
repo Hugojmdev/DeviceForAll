@@ -16,6 +16,7 @@ import com.hgo_soft.device_for_all.devices.services.impl.DeviceServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
+import org.springframework.data.domain.*;
 
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -42,13 +43,17 @@ class DeviceServiceImplTest {
 
     @Test
     void testFindAll_ShouldReturnDevices() {
-        List<Device> devices = Arrays.asList(Device.builder().id(1L).build(), Device.builder().id(2L).build());
-        when(repository.findAll()).thenReturn(devices);
+        Page<Device> devices = new PageImpl<>(Arrays.asList(
+                Device.builder().id(1L).build(),
+                Device.builder().id(2L).build()
+        ));
+        Pageable pageable = PageRequest.of(0, 2);
+        when(repository.findAll(pageable)).thenReturn(devices);
 
-        List<Device> result = service.findAll();
+        List<Device> result = service.findAll(0,2);
 
         assertEquals(2, result.size());
-        verify(repository).findAll();
+        verify(repository).findAll(pageable);
     }
 
     @Test
